@@ -1,0 +1,31 @@
+#!/bin/sh
+# Lozenge - Semi-monthly text message sender via Google Voice.
+# This script is a thin wrapper that calls the Python CLI.
+#
+# Run 'lozenge --help' for usage information.
+
+set -e
+
+# Get script directory (POSIX-compatible)
+get_script_dir() {
+  script_path="$1"
+  while [ -L "$script_path" ]; do
+    script_dir="$(cd -P "$(dirname "$script_path")" && pwd)"
+    script_path="$(readlink "$script_path")"
+    case "$script_path" in
+      /*) ;;
+      *) script_path="$script_dir/$script_path" ;;
+    esac
+  done
+  cd -P "$(dirname "$script_path")" && pwd
+}
+
+# Set and export LOZENGE_DIR
+if [ -z "$LOZENGE_DIR" ]; then
+  LOZENGE_DIR="$(get_script_dir "$0")"
+fi
+export LOZENGE_DIR
+
+# Delegate to Python CLI
+exec python3 "$LOZENGE_DIR/lib/cli.py" "$@"
+# TODO: review this https://blog.scphillips.com/posts/2013/07/getting-a-python-script-to-run-in-the-background-as-a-service-on-boot/

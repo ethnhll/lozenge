@@ -1,0 +1,8 @@
+# IDEs
+.idea/
+*.swp
+
+# AI
+CLAIDE.md
+.claude/
+
